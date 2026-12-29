@@ -67,10 +67,10 @@ jobs:
           mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
           chmod +x godot
           curl -L -o templates.tpz "$BASE/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION/-stable/.stable}
           unzip -q templates.tpz -d /tmp/tpz
-          cp -r /tmp/tpz/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/ || cp -r /tmp/tpz/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
-          ls ~/.local/share/godot/export_templates/${GODOT_VERSION}/ | head
+          cp -r /tmp/tpz/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION/-stable/.stable}/ || cp -r /tmp/tpz/* ~/.local/share/godot/export_templates/${GODOT_VERSION/-stable/.stable}/
+          ls ~/.local/share/godot/export_templates/${GODOT_VERSION/-stable/.stable}/ | head
           ./godot --version
 
       - name: Prepare keystore
