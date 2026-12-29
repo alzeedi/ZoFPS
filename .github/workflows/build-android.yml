@@ -18,11 +18,11 @@ jobs:
       - name: Unpack game package
         run: |
           set -e
-          ZIP=$(ls *.zip | head -n1)
+          ZIP=zo-fps-final-release-v1.1.zip
           echo "Package: $ZIP"
           mkdir -p _extracted
           unzip -q "$ZIP" -d _extracted
-          PROJ=$(find _extracted -name project.godot -printf '%d %p\n' | sort -n | head -n1 | cut -d' ' -f2-)
+          PROJ=_extracted/zo-fps-godot-v1.1/project.godot; [ -f "$PROJ" ] || PROJ=$(find _extracted -name project.godot -printf '%d %p\n' | sort -n | head -n1 | cut -d' ' -f2-)
           if [ -z "$PROJ" ]; then echo 'project.godot not found in package'; find _extracted -maxdepth 3 | head -n 100; exit 1; fi
           PROJDIR=$(dirname "$PROJ")
           echo "Project dir: $PROJDIR"
@@ -109,7 +109,7 @@ jobs:
           export_filter="all_resources"
           include_filter=""
           exclude_filter=""
-          export_path="build/ZoFPS-v1.0.apk"
+          export_path="build/ZoFPS-v1.1.apk"
           encryption_include_filters=""
           encryption_exclude_filters=""
           encrypt_pck=false
@@ -149,8 +149,8 @@ jobs:
           architectures/arm64-v8a=true
           architectures/x86=false
           architectures/x86_64=false
-          version/code=1
-          version/name="1.0"
+          version/code=2
+          version/name="1.1"
           package/unique_name="com.alzeedi.zofps"
           package/name="Zo FPS"
           package/signed=true
@@ -198,8 +198,8 @@ jobs:
           s = sub(r'^keystore/release_password=.*', 'keystore/release_password="' + os.environ["KEYSTORE_PASS"] + '"', s)
           if 'keystore/release=' not in s:
               s = s.replace('[preset.0.options]', '[preset.0.options]\nkeystore/debug="' + ks + '"\nkeystore/debug_user="' + os.environ["KEY_ALIAS_VAL"] + '"\nkeystore/debug_password="' + os.environ["KEYSTORE_PASS"] + '"\nkeystore/release="' + ks + '"\nkeystore/release_user="' + os.environ["KEY_ALIAS_VAL"] + '"\nkeystore/release_password="' + os.environ["KEYSTORE_PASS"] + '"', 1)
-          s = sub(r'^version/code=.*', 'version/code=1', s)
-          s = sub(r'^version/name=.*', 'version/name="1.0"', s)
+          s = sub(r'^version/code=.*', 'version/code=2', s)
+          s = sub(r'^version/name=.*', 'version/name="1.1"', s)
           s = sub(r'^package/unique_name="(com\.example[^"]*|)"', 'package/unique_name="com.alzeedi.zofps"', s)
           s = sub(r'^architectures/arm64-v8a=.*', 'architectures/arm64-v8a=true', s)
           s = sub(r'^package/signed=.*', 'package/signed=true', s)
@@ -224,25 +224,25 @@ jobs:
       - name: Export APK
         run: |
           set -x
-          ./godot --headless --import || true
+          grep -q 'window/handheld/orientation' project.godot && sed -i 's|window/handheld/orientation=.*|window/handheld/orientation="landscape"|' project.godot || sed -i '/^\[display\]/a window/handheld/orientation="landscape"' project.godot; grep -i orientation project.godot || true; ./godot --headless --import || true
           mkdir -p build
-          ./godot --headless --export-release "$PRESET_NAME" build/ZoFPS-v1.0.apk || ./godot --headless --export-debug "$PRESET_NAME" build/ZoFPS-v1.0.apk
+          ./godot --headless --export-release "$PRESET_NAME" build/ZoFPS-v1.1.apk || ./godot --headless --export-debug "$PRESET_NAME" build/ZoFPS-v1.1.apk
           ls -lh build/
-          test -s build/ZoFPS-v1.0.apk
+          test -s build/ZoFPS-v1.1.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZoFPS-v1.0-apk
-          path: build/ZoFPS-v1.0.apk
+          name: ZoFPS-v1.1-apk
+          path: build/ZoFPS-v1.1.apk
 
-      - name: Publish Release v1.0
+      - name: Publish Release v1.1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.0 >/dev/null 2>&1; then
-            gh release upload v1.0 build/ZoFPS-v1.0.apk --clobber
+          if gh release view v1.1 >/dev/null 2>&1; then
+            gh release upload v1.1 build/ZoFPS-v1.1.apk --clobber
           else
-            gh release create v1.0 build/ZoFPS-v1.0.apk --title "Zo FPS v1.0" --notes "Zo FPS v1.0 - Godot Android APK (cloud build). Download ZoFPS-v1.0.apk below."
+            gh release create v1.1 build/ZoFPS-v1.1.apk --title "Zo FPS v1.1" --notes "Zo FPS v1.1 - Godot Android APK (cloud build). Download ZoFPS-v1.1.apk below."
           fi
-          gh release view v1.0 --json url,assets
+          gh release view v1.1 --json url,assets
